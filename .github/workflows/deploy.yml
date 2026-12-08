@@ -77,6 +77,11 @@ jobs:
             # رفع FTP سليماً حتى لو ضُيّق الاستثناء العام مستقبلاً.
             lib/.htaccess
             lib/**
+      - name: Verify deployed scoreboard league allowlist
+        env:
+          SCOREBOARD_ORIGIN: https://streammasterstore.com
+          SCOREBOARD_PROBE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: node website/scripts/probe-deployed-scoreboard.mjs
       - name: Report archive-to-deploy freshness
         env:
           ARCHIVE_FETCHED_AT: ${{ inputs.archive_fetched_at }}

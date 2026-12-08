@@ -68,7 +68,10 @@
 .match-league > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #edeae3; padding: 16px 20px; border-radius: 14px 14px 0 0; }
 .match-league > header h3 { font-size: 1rem; font-weight: 800; }
 .match-league > header > span { font-size: .75rem; color: #62626b; }
-.match-league-meta { display: flex; align-items: center; gap: 10px; }
+.match-league-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.match-league-source { font-size: .72rem; color: #62626b; white-space: nowrap; }
+.match-league-source a { color: #2b4eff; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.match-league-source a:focus-visible { outline: 2px solid #2b4eff; outline-offset: 2px; border-radius: 3px; }
 .match-official-link { display: inline-flex; align-items: center; gap: 4px; background: #0b0b0f; color: #d8ff3e; font-size: .72rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-decoration: none; transition: background .15s, color .15s, transform .15s; }
 .match-official-link:hover { background: #2b4eff; color: white; transform: translateY(-1px); }
 /* :not(.match-race-shell): غلاف تجميع الساعة في نمط الشريط ليس حاوية قائمة */

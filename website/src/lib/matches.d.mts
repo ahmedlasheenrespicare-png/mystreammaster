@@ -8,7 +8,6 @@ export const MATCH_SOURCES: Record<'espn' | 'sportsdb', { id: 'espn' | 'sportsdb
 export function sourceForLeague(leagueId: string): { id: 'espn' | 'sportsdb'; name: string; url: string } | null;
 export const TIME_ZONES: { id: string; name: string }[];
 export const DIAGNOSTIC_LABELS: Record<string, string>;
-export function moroccoTimeZoneWarning(zone: string, date?: Date | string | number): boolean;
 export function dayInZone(date: Date, zone: string): string;
 export function shiftDay(day: string, offset: number): string;
 export function weekDays(today: string): string[];

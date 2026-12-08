@@ -45,6 +45,21 @@ export const LEAGUES = [
   { id: 'fifa.worldq.uefa', name: 'تصفيات كأس العالم — أوروبا' },
   { id: 'fifa.friendly', name: 'مباريات دولية ودية' },
 ];
+
+/* مسار المصدر الفعلي في scoreboard.php: تُوجَّه طلبات هذه البطولات الثلاث
+   إلى TheSportsDB عبر eventsround.php؛ بقية القائمة تُطلب من ESPN. هذا
+   توثيق لمسار الكود لا ضمان لاكتمال تغطية أي موسم. يحرس الاختبار تطابقه
+   مع ROUND_LEAGUES حتى تبقى واجهة «عن البيانات» دقيقة. */
+const SPORTSDB_LEAGUES = new Set(['egy.1', 'egy.league_cup', 'sau.1']);
+export const MATCH_SOURCES = Object.freeze({
+  espn: Object.freeze({ id: 'espn', name: 'ESPN', url: 'https://www.espn.com/soccer/scoreboard' }),
+  sportsdb: Object.freeze({ id: 'sportsdb', name: 'TheSportsDB', url: 'https://www.thesportsdb.com/' }),
+});
+export function sourceForLeague(leagueId) {
+  if (!LEAGUES.some(league => league.id === leagueId)) return null;
+  return SPORTSDB_LEAGUES.has(leagueId) ? MATCH_SOURCES.sportsdb : MATCH_SOURCES.espn;
+}
+
 export const TIME_ZONES = [
   { id: 'Asia/Riyadh', name: 'مكة المكرمة — السعودية' },
   { id: 'Africa/Cairo', name: 'مصر — القاهرة' },

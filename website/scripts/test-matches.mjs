@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import {
   DIAGNOSTIC_LABELS,
   LEAGUES,
+  MATCH_SOURCES,
+  sourceForLeague,
   hasCompleteScore,
   classifyFetchError,
   dayInZone,
@@ -212,6 +214,33 @@ test('every diagnostic code the match path can emit is translated by the fronten
   assert.ok(codes.size > 5, `expected several upstream codes, found ${codes.size}`);
   const untranslated = [...codes].filter(code => !(code in DIAGNOSTIC_LABELS));
   assert.deepEqual(untranslated, [], `missing frontend labels: ${untranslated.join(', ')}`);
+});
+
+/* ==========================================================================
+   مسار مزوّدي جدول المباريات — نُظهر المصدر المحدد فعلياً لكل بطولة، لا
+   ادعاء تغطية كاملة. يجب أن يطابق TheSportsDB هنا ROUND_LEAGUES في PHP.
+   ========================================================================== */
+test('مصدر كل بطولة ظاهر ويطابق توجيه scoreboard.php الفعلي', async () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  const php = await fs.readFile(path.join(root, 'php-lib/sportsdb_source.php'), 'utf8');
+  const page = await fs.readFile(path.join(root, 'website/src/pages/MatchesPage.tsx'), 'utf8');
+  const match = php.match(/const\s+ROUND_LEAGUES\s*=\s*\[([\s\S]*?)\];/);
+  assert.ok(match, 'ROUND_LEAGUES must remain explicit in PHP');
+  const sportsdbIds = Array.from(match[1].matchAll(/'([^']+)'\s*=>/g), entry => entry[1]).sort();
+  const frontendSportsdbIds = LEAGUES
+    .filter(({ id }) => sourceForLeague(id)?.id === 'sportsdb')
+    .map(({ id }) => id)
+    .sort();
+
+  assert.deepEqual(frontendSportsdbIds, sportsdbIds);
+  assert.deepEqual(frontendSportsdbIds, ['egy.1', 'egy.league_cup', 'sau.1']);
+  assert.equal(sourceForLeague('eng.1'), MATCH_SOURCES.espn);
+  assert.equal(sourceForLeague('sau.1'), MATCH_SOURCES.sportsdb);
+  assert.equal(sourceForLeague('not-a-league'), null);
+  assert.match(page, /sourceForLeague\(group\.id\)/);
+  assert.match(page, /MATCH_SOURCES\.espn\.url/);
+  assert.match(page, /MATCH_SOURCES\.sportsdb\.url/);
+  assert.match(page, /لا تثبت اكتمال تغطية كل بطولة أو موسم/);
 });
 
 /* ==========================================================================
